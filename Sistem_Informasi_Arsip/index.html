@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071629">
+  <title>Sistem Informasi Arsip | Puskesmas Panjatan I</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #071629;
+    }
+
+    iframe {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(27, 119, 190, .25), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(214, 169, 79, .15), transparent 35%),
+        linear-gradient(135deg, #061426, #0b2542 55%, #071629);
+      transition: opacity .7s ease, visibility .7s ease;
+    }
+
+    #loader.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ambient {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: rgba(30, 144, 220, .16);
+      filter: blur(85px);
+      animation: ambientMove 7s ease-in-out infinite alternate;
+    }
+
+    .ambient.one {
+      top: -100px;
+      left: -80px;
+    }
+
+    .ambient.two {
+      right: -100px;
+      bottom: -120px;
+      background: rgba(218, 170, 75, .13);
+      animation-delay: -3s;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      padding: 42px 30px 34px;
+      text-align: center;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 27px;
+      background: rgba(10, 31, 54, .76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 25px 80px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 15%;
+      width: 70%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #e4bd70, #48b8f1, transparent);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px;
+      border-radius: 30px;
+      color: #c6d9eb;
+      background: rgba(255,255,255,.07);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #55dda9;
+      box-shadow: 0 0 12px #55dda9;
+      animation: blink 1.2s infinite;
+    }
+
+    h1 {
+      margin-top: 23px;
+      font-size: clamp(23px, 5vw, 29px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+
+    h1 span {
+      display: block;
+      margin-top: 7px;
+      color: #e5bd70;
+    }
+
+    .subtitle {
+      margin-top: 13px;
+      color: #a9bfd3;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .visual {
+      position: relative;
+      width: 172px;
+      height: 172px;
+      margin: 27px auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .core {
+      position: relative;
+      z-index: 3;
+      width: 94px;
+      height: 94px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 28px;
+      font-size: 43px;
+      background: linear-gradient(145deg, #176eaa, #123c68 65%, #a87936);
+      box-shadow: 0 0 35px rgba(55, 166, 230, .3);
+      animation: breathe 2.5s ease-in-out infinite;
+    }
+
+    .orbit {
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(112, 194, 239, .35);
+      border-radius: 50%;
+      animation: rotate 9s linear infinite;
+    }
+
+    .orbit::before,
+    .orbit::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e5bd70;
+      box-shadow: 0 0 14px #e5bd70;
+    }
+
+    .orbit::before {
+      top: 17px;
+      left: 25px;
+    }
+
+    .orbit::after {
+      right: 12px;
+      bottom: 38px;
+      width: 7px;
+      height: 7px;
+      background: #54c8f3;
+      box-shadow: 0 0 14px #54c8f3;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 22px;
+      border: 1px solid rgba(92, 184, 231, .22);
+      border-radius: 50%;
+      animation: ripple 3s ease-out infinite;
+    }
+
+    .ring:nth-child(2) {
+      animation-delay: 1s;
+    }
+
+    .ring:nth-child(3) {
+      animation-delay: 2s;
+    }
+
+    .wave {
+      height: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 0 auto 17px;
+    }
+
+    .wave i {
+      display: block;
+      width: 3px;
+      height: 7px;
+      border-radius: 5px;
+      background: #65c9f3;
+      animation: wave 1s ease-in-out infinite;
+    }
+
+    .wave i:nth-child(2n) {
+      animation-delay: .15s;
+    }
+
+    .wave i:nth-child(3n) {
+      animation-delay: .3s;
+    }
+
+    .loading-text {
+      color: #e5bd70;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .description {
+      margin-top: 8px;
+      color: #8fa9c1;
+      font-size: 11px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 4px;
+      margin-top: 24px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: rgba(255,255,255,.1);
+    }
+
+    .progress-bar {
+      width: 35%;
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #278ed0, #65d1f5, #e5bd70);
+      animation: progress 2s ease-in-out infinite;
+    }
+
+    .footer {
+      margin-top: 24px;
+      color: #718ba4;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+    }
+
+    @keyframes blink {
+      50% { opacity: .35; }
+    }
+
+    @keyframes breathe {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 25px rgba(55,166,230,.25);
+      }
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 45px rgba(55,166,230,.48);
+      }
+    }
+
+    @keyframes rotate {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ripple {
+      0% { transform: scale(.75); opacity: .7; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 21px; }
+    }
+
+    @keyframes progress {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(300%); }
+    }
+
+    @keyframes ambientMove {
+      from { transform: translate(0, 0); }
+      to { transform: translate(45px, 35px); }
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 35px 22px 28px;
+        border-radius: 23px;
+      }
+
+      .visual {
+        width: 155px;
+        height: 155px;
+        margin-top: 24px;
+      }
+
+      .core {
+        width: 85px;
+        height: 85px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <iframe
+    id="app"
+    src="https://script.google.com/macros/s/AKfycbytqwg8EEA1lOQWlf3tOltg-RSI9YVSXfYWxChM9KdYX34Xat4udm1_ci9UFJ310YIW/exec"
+    allow="clipboard-read; clipboard-write; geolocation"
+    title="Sistem Informasi Arsip Puskesmas Panjatan I">
+  </iframe>
+
+  <div id="loader">
+    <div class="ambient one"></div>
+    <div class="ambient two"></div>
+
+    <div class="card">
+
+      <div class="eyebrow">
+        <span class="status-dot"></span>
+        DIGITAL ARCHIVE SYSTEM
+      </div>
+
+      <h1>
+        SISTEM INFORMASI
+        <span>ARSIP</span>
+      </h1>
+
+      <p class="subtitle">
+        Puskesmas Panjatan I<br>
+        Pengelolaan Arsip Digital Terintegrasi
+      </p>
+
+      <div class="visual">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="orbit"></div>
+        <div class="core">🗂️</div>
+      </div>
+
+      <div class="wave">
+        <i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i>
+      </div>
+
+      <div class="loading-text">Menyiapkan Sistem</div>
+
+      <p class="description">
+        Mohon tunggu, aplikasi sedang dimuat...
+      </p>
+
+      <div class="progress">
+        <div class="progress-bar"></div>
+      </div>
+
+      <div class="footer">
+        PUSKESMAS PANJATAN I • DIGITAL TRANSFORMATION
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const loader = document.getElementById("loader");
+    const app = document.getElementById("app");
+
+    let isHidden = false;
+
+    function hideLoader() {
+      if (isHidden) return;
+      isHidden = true;
+      loader.classList.add("hide");
+    }
+
+    app.onload = function () {
+      setTimeout(hideLoader, 500);
+    };
+
+    // Pengaman jika proses pemuatan terlalu lama
+    setTimeout(hideLoader, 10000);
+  </script>
+
+</body>
+</html>
